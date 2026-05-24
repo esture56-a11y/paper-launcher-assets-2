@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src *; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://skinsystem.ely.by;">
+    <title>Paper Launcher</title>
+    
+    <!-- Подключение стилей -->
+    <link rel="stylesheet" href="./app/assets/css/main.css">
+    
+    <!-- Иконка -->
+    <link rel="icon" type="image/png" href="./app/assets/images/icon.png">
+</head>
+<body>
+    <div id="app-container">
+        <!-- Верхняя панель -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">P</div>
+                <span class="logo-text">Paper Launcher</span>
+            </div>
+            
+            <div class="header-actions">
+                <div class="window-controls">
+                    <button class="window-btn minimize" onclick="minimizeWindow()">−</button>
+                    <button class="window-btn maximize" onclick="maximizeWindow()">□</button>
+                    <button class="window-btn close" onclick="closeWindow()">×</button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Основной контент -->
+        <main class="main-content">
+            <!-- Экран входа -->
+            <div id="login-view" class="fade-in">
+                <div class="login-container">
+                    <div class="login-title">
+                        <h1>Добро пожаловать</h1>
+                        <p>Войдите для запуска Minecraft 1.20.1</p>
+                    </div>
+                    
+                    <!-- Сообщение об ошибке -->
+                    <div id="error-message"></div>
+                    
+                    <!-- Переключатель типа авторизации -->
+                    <div class="auth-type-switch">
+                        <button class="auth-type-btn active" id="auth-microsoft" onclick="switchAuthType('microsoft')">
+                            Microsoft
+                        </button>
+                        <button class="auth-type-btn" id="auth-elyby" onclick="switchAuthType('elyby')">
+                            ely.by (Offline)
+                        </button>
+                    </div>
+                    
+                    <!-- Форма входа Microsoft -->
+                    <div id="microsoft-form" class="auth-form">
+                        <button class="btn-primary btn-microsoft" onclick="loginWithMicrosoft()">
+                            Войти через Microsoft
+                        </button>
+                    </div>
+                    
+                    <!-- Форма входа ely.by -->
+                    <div id="elyby-form" class="auth-form hidden">
+                        <div class="form-group">
+                            <label for="elyby-username">Имя пользователя</label>
+                            <input type="text" id="elyby-username" class="form-input" placeholder="Введите имя пользователя">
+                        </div>
+                        <div class="form-group">
+                            <label for="elyby-password">Пароль</label>
+                            <input type="password" id="elyby-password" class="form-input" placeholder="Введите пароль">
+                        </div>
+                        <button class="btn-primary" onclick="loginWithElyby()">
+                            Войти
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Основной экран -->
+            <div id="main-view" class="fade-in">
+                <!-- Боковая панель -->
+                <aside class="sidebar">
+                    <!-- Профиль пользователя -->
+                    <div class="user-profile">
+                        <img src="" alt="Skin" class="user-skin" id="account-skin">
+                        <div class="user-info">
+                            <div class="user-name" id="account-username">Загрузка...</div>
+                            <div class="user-type" id="account-type">Microsoft</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Навигация -->
+                    <nav class="nav-menu">
+                        <div class="nav-item active">
+                            <span class="nav-icon">🎮</span>
+                            <span>Играть</span>
+                        </div>
+                        <div class="nav-item">
+                            <span class="nav-icon">⚙️</span>
+                            <span>Настройки</span>
+                        </div>
+                        <div class="nav-item">
+                            <span class="nav-icon">📦</span>
+                            <span>Моды</span>
+                        </div>
+                        <div class="nav-item">
+                            <span class="nav-icon">ℹ️</span>
+                            <span>О лаунчере</span>
+                        </div>
+                    </nav>
+                </aside>
+                
+                <!-- Центральная область -->
+                <div class="content-area">
+                    <!-- Информация о версии -->
+                    <div class="version-info">
+                        <div class="version-badge">
+                            <strong>Minecraft:</strong> 1.20.1
+                        </div>
+                        <div class="version-badge">
+                            <strong>Forge:</strong> 47.3.0
+                        </div>
+                    </div>
+                    
+                    <!-- Область кнопки играть -->
+                    <div class="play-section">
+                        <button id="play-button" onclick="onPlayClick()">
+                            ИГРАТЬ
+                        </button>
+                        <div id="game-status">Готов к запуску</div>
+                        
+                        <!-- Индикатор загрузки -->
+                        <div class="progress-container hidden" id="progress-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-fill"></div>
+                            </div>
+                            <div class="progress-text" id="progress-text">Загрузка...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Нижняя панель -->
+        <footer class="footer">
+            <div class="footer-left">
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span id="connection-status">Подключено</span>
+                </div>
+                <span id="version-info">Minecraft 1.20.1 | Forge 47.3.0</span>
+            </div>
+            <div class="footer-right">
+                Paper Launcher v1.0.0
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Подключение скриптов -->
+    <script src="./app/assets/js/preloader.js"></script>
+    
+    <!-- Скрипт управления окном и UI -->
+    <script>
+        // Управление окном
+        function minimizeWindow() {
+            const { ipcRenderer } = require('electron')
+            ipcRenderer.send('window-minimize')
+        }
+        
+        function maximizeWindow() {
+            const { ipcRenderer } = require('electron')
+            ipcRenderer.send('window-maximize')
+        }
+        
+        function closeWindow() {
+            const { ipcRenderer } = require('electron')
+            ipcRenderer.send('window-close')
+        }
+        
+        // Переключение типа авторизации
+        function switchAuthType(type) {
+            const microsoftForm = document.getElementById('microsoft-form')
+            const elybyForm = document.getElementById('elyby-form')
+            const microsoftBtn = document.getElementById('auth-microsoft')
+            const elybyBtn = document.getElementById('auth-elyby')
+            
+            if (type === 'microsoft') {
+                microsoftForm.classList.remove('hidden')
+                elybyForm.classList.add('hidden')
+                microsoftBtn.classList.add('active')
+                elybyBtn.classList.remove('active')
+            } else {
+                microsoftForm.classList.add('hidden')
+                elybyForm.classList.remove('hidden')
+                microsoftBtn.classList.remove('active')
+                elybyBtn.classList.add('active')
+            }
+            
+            // Сохранение выбора
+            localStorage.setItem('paperlauncher_auth_type', type)
+        }
+        
+        // Вход через Microsoft
+        function loginWithMicrosoft() {
+            const authManager = window.authManager
+            if (authManager) {
+                authManager.loginMicrosoft()
+            } else {
+                alert('Менеджер авторизации ещё не загружен')
+            }
+        }
+        
+        // Вход через ely.by
+        async function loginWithElyby() {
+            const username = document.getElementById('elyby-username').value
+            const password = document.getElementById('elyby-password').value
+            
+            if (!username || !password) {
+                alert('Введите имя пользователя и пароль')
+                return
+            }
+            
+            const authManager = window.authManager
+            if (authManager) {
+                const result = await authManager.loginElyby(username, password)
+                if (!result.success) {
+                    alert(`Ошибка: ${result.error}`)
+                }
+            } else {
+                alert('Менеджер авторизации ещё не загружен')
+            }
+        }
+        
+        // Обновление прогресса загрузки
+        function updateProgress(percent, text) {
+            const progressContainer = document.getElementById('progress-container')
+            const progressFill = document.getElementById('progress-fill')
+            const progressText = document.getElementById('progress-text')
+            
+            progressContainer.classList.remove('hidden')
+            progressFill.style.width = `${percent}%`
+            progressText.textContent = text || `Загрузка... ${percent}%`
+        }
+        
+        // Восстановление типа авторизации при загрузке
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedType = localStorage.getItem('paperlauncher_auth_type') || 'microsoft'
+            switchAuthType(savedType)
+        })
+    </script>
+</body>
+</html>
